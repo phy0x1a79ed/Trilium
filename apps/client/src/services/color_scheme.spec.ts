@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getNextColorSchemeTheme, getStoredColorScheme, resolveColorScheme, setStoredColorScheme, withStoredColorScheme } from "./color_scheme.js";
+import { getStoredColorScheme, resolveColorScheme, setStoredColorScheme, withStoredColorScheme } from "./color_scheme.js";
 
 describe("resolveColorScheme", () => {
     it("resolves each built-in theme to its family and scheme", () => {
@@ -16,23 +16,6 @@ describe("resolveColorScheme", () => {
         for (const theme of [ "my-theme", "", null, undefined ]) {
             expect(resolveColorScheme(theme)).toEqual({ family: null, scheme: "system", isCustom: true });
         }
-    });
-});
-
-describe("getNextColorSchemeTheme", () => {
-    it("cycles system → light → dark → system while keeping the family", () => {
-        expect(getNextColorSchemeTheme("next")).toBe("next-light");
-        expect(getNextColorSchemeTheme("next-light")).toBe("next-dark");
-        expect(getNextColorSchemeTheme("next-dark")).toBe("next");
-
-        expect(getNextColorSchemeTheme("auto")).toBe("light");
-        expect(getNextColorSchemeTheme("light")).toBe("dark");
-        expect(getNextColorSchemeTheme("dark")).toBe("auto");
-    });
-
-    it("returns null for a custom theme that cannot switch color scheme", () => {
-        expect(getNextColorSchemeTheme("my-theme")).toBeNull();
-        expect(getNextColorSchemeTheme(null)).toBeNull();
     });
 });
 

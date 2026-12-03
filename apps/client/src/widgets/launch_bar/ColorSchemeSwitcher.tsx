@@ -4,7 +4,7 @@ import { useColorSchemeSwitcher } from "../react/hooks";
 import { LaunchBarActionButton, LauncherNoteProps } from "./launch_bar_widgets";
 
 export default function ColorSchemeSwitcher({ launcherNote }: LauncherNoteProps) {
-    const { icon, tooltip, isCustom, cycle } = useColorSchemeSwitcher();
+    const { icon, tooltip, isCustom, toggle } = useColorSchemeSwitcher();
 
     return (
         <LaunchBarActionButton
@@ -14,7 +14,7 @@ export default function ColorSchemeSwitcher({ launcherNote }: LauncherNoteProps)
             text={tooltip}
             tooltipHtml
             tooltipClass="color-scheme-switcher-tooltip"
-            onClick={cycle}
+            onClick={toggle}
         />
     );
 }

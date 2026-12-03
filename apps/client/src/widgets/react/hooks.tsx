@@ -13,7 +13,7 @@ import FBlob from "../../entities/fblob";
 import FNote from "../../entities/fnote";
 import attributes from "../../services/attributes";
 import { expandAncestorDetails } from "../../services/collapsible";
-import { ColorScheme, COLOR_SCHEME_CYCLE, resolveColorScheme, setStoredColorScheme } from "../../services/color_scheme";
+import { ColorScheme, resolveColorScheme, setStoredColorScheme } from "../../services/color_scheme";
 import froca from "../../services/froca";
 import { t } from "../../services/i18n";
 import keyboard_actions from "../../services/keyboard_actions";
@@ -2018,9 +2018,10 @@ const COLOR_SCHEME_ICONS: Record<ColorScheme, string> = {
  * What a colour-scheme switcher shows and does, so every mount of one is the same control.
  *
  * The scheme comes from `window.glob.theme`, the theme actually being rendered, which already
- * carries this browser's stored choice rather than the `theme` option's. Cycling writes the store
- * and re-applies, which repaints without a reload and re-renders every other mount through
- * `themeChanged`. A custom theme has no light and dark variants, so the cycle refuses to move.
+ * carries this browser's stored choice rather than the `theme` option's. Toggling flips to the
+ * opposite of what is on screen (following the system resolves to whatever the system shows), writes
+ * the store and re-applies, which repaints without a reload and re-renders every other mount through
+ * `themeChanged`. A custom theme has no light and dark variants, so the toggle refuses to move.
  */
 export function useColorSchemeSwitcher() {
     const [ resolved, setResolved ] = useState(() => resolveColorScheme(window.glob.theme));
@@ -2048,12 +2049,12 @@ export function useColorSchemeSwitcher() {
         tooltip: isCustom
             ? t("theme.color_scheme_switcher_unsupported")
             : `<span class="mode">${schemeLabels[scheme]}</span><span class="hint">${t("theme.color_scheme_switcher_hint")}</span>`,
-        cycle: useCallback(() => {
+        toggle: useCallback(() => {
             if (isCustom) {
                 return;
             }
-            const index = COLOR_SCHEME_CYCLE.indexOf(scheme);
-            setScheme(COLOR_SCHEME_CYCLE[(index + 1) % COLOR_SCHEME_CYCLE.length]);
+            const showsDark = scheme === "dark" || (scheme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+            setScheme(showsDark ? "light" : "dark");
         }, [ scheme, isCustom, setScheme ])
     };
 }
