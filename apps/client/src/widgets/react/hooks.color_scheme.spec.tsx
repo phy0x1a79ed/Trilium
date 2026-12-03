@@ -2,7 +2,7 @@ import { render } from "preact";
 import { act } from "preact/test-utils";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-// The real one swaps stylesheets and waits for them to load; what matters here is that cycling
+// The real one swaps stylesheets and waits for them to load; what matters here is that toggling
 // asks for a repaint at all.
 const themeMocks = vi.hoisted(() => ({ applyThemeFromOptions: vi.fn() }));
 vi.mock("../../services/theme", async (importOriginal) => ({
@@ -28,19 +28,22 @@ describe("useColorSchemeSwitcher", () => {
         localStorage.clear();
     });
 
-    it("cycles system → light → dark → system for the theme being rendered", async () => {
+    it("flips light and dark, and from following the system to the opposite of what it shows", async () => {
+        const osDark = vi.spyOn(window, "matchMedia");
         // Each step starts from the theme `applyTheme` would have left in `glob` after the last one.
-        for (const [ theme, expected ] of [
-            [ "next", "light" ], [ "next-light", "dark" ], [ "next-dark", "system" ],
-            [ "auto", "light" ], [ "dark", "system" ]
-        ]) {
+        for (const [ theme, prefersDark, expected ] of [
+            [ "next-light", false, "dark" ], [ "next-dark", false, "light" ],
+            [ "next", true, "light" ], [ "next", false, "dark" ], [ "auto", true, "light" ], [ "dark", false, "light" ]
+        ] as const) {
+            osDark.mockReturnValue({ matches: prefersDark } as MediaQueryList);
             await mount(theme);
-            act(() => api?.cycle());
+            act(() => api?.toggle());
 
-            expect(getStoredColorScheme(), `cycling from ${theme}`).toBe(expected);
+            expect(getStoredColorScheme(), `toggling from ${theme}`).toBe(expected);
             expect(themeMocks.applyThemeFromOptions).toHaveBeenCalled();
             unmount();
         }
+        osDark.mockRestore();
     });
 
     it("names the scheme being rendered rather than the one the option holds", async () => {
@@ -64,7 +67,7 @@ describe("useColorSchemeSwitcher", () => {
         await mount("my-theme");
 
         expect(api?.isCustom).toBe(true);
-        act(() => api?.cycle());
+        act(() => api?.toggle());
 
         expect(getStoredColorScheme()).toBeNull();
         expect(themeMocks.applyThemeFromOptions).not.toHaveBeenCalled();
