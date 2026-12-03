@@ -3,9 +3,9 @@ import "../launch_bar/ColorSchemeSwitcher.css";
 import ActionButton from "../react/ActionButton";
 import { useColorSchemeSwitcher } from "../react/hooks";
 
-/** Cycles this browser between following the operating system, light and dark. */
+/** Flips this browser between light and dark. */
 export default function ColorSchemeToggle() {
-    const { icon, tooltip, isCustom, cycle } = useColorSchemeSwitcher();
+    const { icon, tooltip, isCustom, toggle } = useColorSchemeSwitcher();
 
     return (
         <ActionButton
@@ -14,7 +14,7 @@ export default function ColorSchemeToggle() {
             tooltipHtml
             tooltipClass="color-scheme-switcher-tooltip"
             icon={icon}
-            onClick={cycle}
+            onClick={toggle}
         />
     );
 }

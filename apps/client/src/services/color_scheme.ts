@@ -9,8 +9,7 @@
 
 export type ColorScheme = "system" | "light" | "dark";
 
-/** Order the color-scheme switcher cycles through on each click. */
-export const COLOR_SCHEME_CYCLE: readonly ColorScheme[] = [ "system", "light", "dark" ];
+const COLOR_SCHEMES: readonly ColorScheme[] = [ "system", "light", "dark" ];
 
 /** Maps each theme family and color scheme to the concrete `theme` option value. */
 export const THEME_FAMILY_SCHEMES: Record<string, Record<ColorScheme, string>> = {
@@ -36,19 +35,6 @@ export function resolveColorScheme(theme: string | null | undefined): ResolvedCo
     return { family: null, scheme: "system", isCustom: true };
 }
 
-/**
- * Returns the `theme` value for the next color scheme in the cycle, keeping the current family.
- * Returns `null` when the theme is custom and therefore has no color-scheme variants to cycle through.
- */
-export function getNextColorSchemeTheme(theme: string | null | undefined): string | null {
-    const { family, scheme } = resolveColorScheme(theme);
-    if (!family) {
-        return null;
-    }
-    const nextScheme = COLOR_SCHEME_CYCLE[(COLOR_SCHEME_CYCLE.indexOf(scheme) + 1) % COLOR_SCHEME_CYCLE.length];
-    return THEME_FAMILY_SCHEMES[family][nextScheme];
-}
-
 /** Where this browser keeps its colour scheme. Absent means it has never chosen one. */
 const STORED_SCHEME_KEY = "trilium-color-scheme";
 
@@ -61,7 +47,7 @@ const STORED_SCHEME_KEY = "trilium-color-scheme";
 export function getStoredColorScheme(): ColorScheme | null {
     try {
         const stored = localStorage.getItem(STORED_SCHEME_KEY);
-        return COLOR_SCHEME_CYCLE.includes(stored as ColorScheme) ? (stored as ColorScheme) : null;
+        return COLOR_SCHEMES.includes(stored as ColorScheme) ? (stored as ColorScheme) : null;
     } catch {
         return null;
     }
